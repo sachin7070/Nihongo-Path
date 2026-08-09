@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT Roadmap N5–N1 | Nihongo Path</title>
+<meta name="description" content="Follow a guided study path through five JLPT levels — from beginner N5 to advanced N1 — with clear milestones, kanji counts, and study-hour estimates.">
+<meta property="og:title" content="JLPT Roadmap N5–N1 | Nihongo Path">
+<meta property="og:description" content="Follow a guided study path through five JLPT levels from beginner N5 to advanced N1.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JLPT Roadmap N5–N1 | Nihongo Path">
+<meta name="twitter:description" content="Follow a guided study path through five JLPT levels from beginner N5 to advanced N1.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2224%22 font-size=%2224%22>⛩️</text></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div class="petal-field" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <svg class="torii-mark" viewBox="0 0 40 40" fill="none"><path d="M4 12h32M4 12L2 8m36 4l-2-4M9 12v22M31 12v22M6 18h28" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Nihongo<span class="jp">道</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="practice.html">Practice</a>
+      <a href="flashcards.html">Flashcards</a>
+      <a href="quizzes.html">Quizzes &amp; Mock Tests</a>
+      <a href="dictionary.html">Dictionary</a>
+      <a href="games.html">Games</a>
+      <a href="ai-tutor.html">AI Tutor</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+      </button>
+      <div id="authSlot" class="flex gap-8"></div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Roadmap</div>
+      <h1>The JLPT roadmap</h1>
+      <p>Five gates, one path. Click a level to see its full syllabus — kanji, vocabulary, grammar targets, and what each skill focuses on.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="torii-path">
+        <div class="torii-track" id="roadmapTrack"></div>
+      </div>
+
+      <div id="levelPanels"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <span>© 2026 Nihongo Path.</span>
+    <span>頑張って — good luck on your journey.</span>
+  </div>
+</footer>
+
+<script src="js/data/levels.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function(){
+  const track = document.getElementById("roadmapTrack");
+  const panelsWrap = document.getElementById("levelPanels");
+  const user = window.NPAuth ? window.NPAuth.getCurrentUser() : null;
+  const currentLevel = user ? user.progress.level : "N5";
+  const completed = user ? user.progress.completedLessons : [];
+
+  const skillFocus = {
+    N5: { listening:"Slow, simple announcements & greetings", speaking:"Self-introductions, basic Q&A", reading:"Hiragana/katakana signs & short notes", writing:"Hiragana, katakana, ~100 basic kanji" },
+    N4: { listening:"Everyday conversations at natural-ish speed", speaking:"Describing routines, simple opinions", reading:"Short paragraphs, simple instructions", writing:"~300 kanji, basic compound sentences" },
+    N3: { listening:"Natural-speed conversations, short news", speaking:"Explaining reasons, giving opinions", reading:"Newspaper headlines, blog posts", writing:"~650 kanji, connected paragraphs" },
+    N2: { listening:"Business meetings, TV news, lectures", speaking:"Debating topics, formal presentations", reading:"Newspapers, editorials, novels (light)", writing:"~1000 kanji, business & formal emails" },
+    N1: { listening:"Lectures, debates, native-speed media", speaking:"Nuanced argument, native-level idiom use", reading:"Editorials, literature, academic texts", writing:"~2000 kanji, essays & formal writing" },
+  };
+
+  LEVEL_ORDER.forEach((lvl) => {
+    const data = NIHONGO_DATA[lvl];
+    const isCurrent = lvl === currentLevel;
+    const unlocked = LEVEL_ORDER.indexOf(lvl) <= LEVEL_ORDER.indexOf(currentLevel);
+    const doneCount = data.lessons.filter(l => completed.includes(l.id)).length;
+    const pct = unlocked ? Math.max(isCurrent ? Math.round((doneCount/data.lessons.length)*100) || 5 : 100, Math.round((doneCount/data.lessons.length)*100)) : 0;
+
+    const stop = document.createElement("button");
+    stop.type = "button";
+    stop.className = "torii-stop" + (unlocked ? " unlocked" : "") + (isCurrent ? " current" : "");
+    stop.dataset.level = lvl;
+    stop.innerHTML = `
+      <svg class="torii-gate-svg" viewBox="0 0 84 96" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round">
+        <path d="M6 30 H78"/><path d="M0 16 H84"/><path d="M16 16 V90"/><path d="M68 16 V90"/><path d="M24 42 H60"/>
+      </svg>
+      <span class="lvl-label">${lvl}</span>
+      <span class="lvl-name">${data.title}</span>
+      <div class="lvl-progress"><i style="width:${pct}%"></i></div>
+    `;
+    stop.addEventListener("click", () => showPanel(lvl));
+    track.appendChild(stop);
+
+    const panel = document.createElement("div");
+    panel.className = "level-panel";
+    panel.id = "panel-" + lvl;
+    const sf = skillFocus[lvl];
+    panel.innerHTML = `
+      <div class="card" style="padding:34px">
+        <div class="level-panel-head">
+          <div>
+            <span class="${window.NP.chipClass(lvl)}">${lvl} · ${data.title}</span>
+            <h3 style="margin-top:10px">${data.tagline}</h3>
+          </div>
+          <div class="flex gap-24">
+            <div class="hero-stat"><b>${data.lessons.length}</b><span>Structured lessons</span></div>
+            <div class="hero-stat"><b>${data.hours}</b><span>Est. study time</span></div>
+            <div class="hero-stat"><b>${data.kanjiGoal}</b><span>Kanji target</span></div>
+            <div class="hero-stat"><b>${data.vocabGoal.toLocaleString()}</b><span>Vocabulary target</span></div>
+          </div>
+        </div>
+        <p class="text-muted" style="margin:-6px 0 20px;">${doneCount}/${data.lessons.length} lessons completed${unlocked ? "" : " — complete the previous level to unlock"}</p>
+        <div class="syllabus-grid">
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Listening</h4>
+            <ul><li>${sf.listening}</li><li>${npGetAllListening(lvl).length} guided audio drills across all lessons</li></ul>
+          </div>
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Speaking</h4>
+            <ul><li>${sf.speaking}</li><li>Shadowing + recorded pronunciation checks</li></ul>
+          </div>
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Reading</h4>
+            <ul><li>${sf.reading}</li><li>${npGetAllReadings(lvl).length} full reading passages, one per lesson</li></ul>
+          </div>
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Writing</h4>
+            <ul><li>${sf.writing}</li><li>Stroke-order canvas practice for every kanji</li></ul>
+          </div>
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Grammar points (sample)</h4>
+            <ul>${npGetAllGrammar(lvl).slice(0,4).map(g=>`<li>${g.title} — ${g.meaning}</li>`).join("")}</ul>
+          </div>
+          <div class="card syllabus-card">
+            <h4><span class="dot"></span> Core kanji (sample)</h4>
+            <ul>${npGetAllKanji(lvl).slice(0,4).map(k=>`<li>${k.char} (${k.kun !== "—" ? k.kun : k.on}) — ${k.meaning}</li>`).join("")}</ul>
+          </div>
+        </div>
+        <div style="margin-top:26px;">
+          <h4 style="font-size:1rem; margin-bottom:14px;">Lesson-by-lesson path</h4>
+          <div class="grid-2" style="gap:10px;">
+            ${data.lessons.map((l,i) => `
+              <div class="card" style="padding:14px 16px; display:flex; align-items:center; gap:12px;">
+                <span class="mono" style="width:22px; color:var(--text-muted); font-size:.8rem;">${i+1}</span>
+                <span style="flex:1; font-size:.9rem;">${l.title}</span>
+                ${completed.includes(l.id) ? `<span style="color:#3a8a5c;">✓</span>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex gap-16" style="margin-top:26px; flex-wrap:wrap;">
+          <a href="lessons.html#${lvl}" class="btn btn-primary">Start ${lvl} lessons</a>
+          <a href="flashcards.html#${lvl}" class="btn btn-ghost">Study ${lvl} flashcards</a>
+          <a href="quizzes.html#${lvl}" class="btn btn-ghost">Take ${lvl} quiz</a>
+        </div>
+      </div>
+    `;
+    panelsWrap.appendChild(panel);
+  });
+
+  function showPanel(lvl){
+    document.querySelectorAll(".level-panel").forEach(p => p.classList.toggle("active", p.id === "panel-"+lvl));
+    document.getElementById("panel-"+lvl).scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  const hashLvl = location.hash.replace("#","");
+  showPanel(LEVEL_ORDER.includes(hashLvl) ? hashLvl : currentLevel);
+})();
+</script>
+</body>
+</html>
