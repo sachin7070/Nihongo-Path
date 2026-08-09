@@ -190,3 +190,44 @@ Quizzes now has a **Review Mode** tab, separate from Quick Quiz and Mock Test: i
 ## Keyboard shortcuts
 
 Flashcards support Space/Enter to flip a card and 1/2/3 to grade Again/Good/Easy, for faster review sessions without reaching for the mouse.
+
+
+
+## 📜 License & Usage
+
+**Copyright © 2026 Sachin. All Rights Reserved.**
+
+Nihongo Path is **not an open-source project**.
+
+The source code may be publicly viewable on GitHub, but viewing the repository does **not** grant permission to:
+
+- Copy the project
+- Republish the project
+- Redistribute the source code
+- Modify and publish derivative versions
+- Reuse the project commercially
+- Rebrand the project as another product
+- Copy original educational content
+- Host an identical or substantially similar version
+
+Permission for additional use must be obtained from the copyright holder.
+
+### Important
+
+This repository is public for **transparency, portfolio, demonstration, and educational viewing**. GitHub cannot technically prevent visitors from cloning or downloading a public repository, so this notice is intended to define the permitted legal use rather than provide technical download protection.
+
+Third-party libraries, fonts, datasets, or assets remain subject to their respective licenses.
+
+---
+
+## 👨‍💻 Author
+
+**Sachin**
+
+Built with ❤️ for Japanese language learners.
+
+**Nihongo Path — 日本語への道**
+
+> 一歩ずつ。  
+> *Ippo zutsu — One step at a time.*
+
